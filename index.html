@@ -1,1 +1,54 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tezkor Vazifalar</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }
+        .row { display: flex; gap: 8px; }
+        input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+        button { padding: 10px 16px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer; }
+        ul { list-style: none; padding: 0; margin-top: 20px; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #1e293b; border-radius: 8px; margin-bottom: 8px; }
+        .done { text-decoration: line-through; opacity: 0.6; }
+        .del { background: transparent; color: #fb7185; padding: 4px 8px; }
+    </style>
+</head>
+<body>
+    <h2>Vazifalar ro‘yxati</h2>
+    <div class="row">
+        <input id="task-input" type="text" placeholder="Yangi vazifa yozing...">
+        <button id="add-btn">Qo‘shish</button>
+    </div>
+    <ul id="task-list"></ul>
 
+    <script>
+        const input = document.getElementById('task-input');
+        const addBtn = document.getElementById('add-btn');
+        const list = document.getElementById('task-list');
+
+        function addTask() {
+            const text = input.value.trim();
+            if (!text) return;
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.textContent = text;
+            span.onclick = () => span.classList.toggle('done');
+
+            const del = document.createElement('button');
+            del.textContent = '✕';
+            del.className = 'del';
+            del.onclick = () => li.remove();
+
+            li.append(span, del);
+            list.prepend(li);
+            input.value = '';
+            input.focus();
+        }
+
+        addBtn.onclick = addTask;
+        input.onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
+    </script>
+</body>
+</html>
