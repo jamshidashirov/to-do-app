@@ -1,9 +1,563 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <m
-        
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro To-Do — Tahrirlash va Muddat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
 
-    
-        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 16px;
+            background: radial-gradient(circle at top left, #1e293b, #0f172a 65%);
+            color: #f8fafc;
+        }
 
+        .app-card {
+            width: 100%;
+            max-width: 580px;
+            background: rgba(30, 41, 59, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .counter {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input[type="text"] {
+            flex: 1 1 200px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+            color: #f8fafc;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-group input[type="date"] {
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+            color: #f8fafc;
+            font-size: 0.9rem;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .input-group input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        .add-btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #082f49;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filters {
+            display: flex;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+        }
+
+        .clear-done-btn {
+            background: transparent;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            color: #fb7185;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .clear-done-btn:hover {
+            background: rgba(251, 113, 133, 0.15);
+        }
+
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .todo-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .checkbox {
+            width: 19px;
+            height: 19px;
+            margin-top: 2px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .todo-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .todo-text {
+            font-size: 0.98rem;
+            color: #f1f5f9;
+            word-break: break-word;
+            cursor: pointer;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .due-badge {
+            display: inline-block;
+            width: fit-content;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+        }
+
+        .due-badge.overdue {
+            background: rgba(244, 63, 94, 0.18);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.35);
+        }
+
+        .due-badge.today {
+            background: rgba(250, 204, 21, 0.16);
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        .edit-form {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .edit-form input[type="text"] {
+            flex: 1 1 150px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #38bdf8;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.9rem;
+        }
+
+        .edit-form input[type="date"] {
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.82rem;
+            color-scheme: dark;
+        }
+
+        .actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 8px;
+        }
+
+        .icon-btn:hover {
+            background: rgba(148, 163, 184, 0.14);
+            color: #f8fafc;
+        }
+
+        .save-btn {
+            background: rgba(34, 197, 94, 0.18);
+            color: #86efac;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            color: #fb7185;
+            background: rgba(251, 113, 133, 0.14);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 12px;
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+    <main class="app-card">
+        <div class="header">
+            <h1>Vazifalar ro‘yxati</h1>
+            <span id="task-counter" class="counter">0 ta qoldi</span>
+        </div>
+
+        <div class="input-group">
+            <input id="task-input" type="text" placeholder="Yangi vazifa kiriting..." autocomplete="off">
+            <input id="due-input" type="date" title="Muddat (ixtiyoriy)">
+            <button id="add-btn" class="add-btn">Qo‘shish</button>
+        </div>
+
+        <div class="toolbar">
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Hammasi</button>
+                <button class="filter-btn" data-filter="active">Faol</button>
+                <button class="filter-btn" data-filter="completed">Bajarilgan</button>
+            </div>
+            <button id="clear-completed" class="clear-done-btn">Bajarilganlarni o‘chirish</button>
+        </div>
+
+        <ul id="todo-list" class="todo-list"></ul>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'pro_todo_tasks_v2';
+
+        const taskInput = document.getElementById('task-input');
+        const dueInput = document.getElementById('due-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+        const taskCounter = document.getElementById('task-counter');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const clearCompletedBtn = document.getElementById('clear-completed');
+
+        let tasks = loadTasks();
+        let currentFilter = 'all';
+        let editingId = null;
+
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveTasks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getDueStatus(dueDate, completed) {
+            if (!dueDate) return null;
+            const today = getTodayISO();
+            if (!completed && dueDate < today) {
+                return { label: `Muddati o‘tgan: ${dueDate}`, cls: 'overdue' };
+            }
+            if (!completed && dueDate === today) {
+                return { label: `Bugun: ${dueDate}`, cls: 'today' };
+            }
+            return { label: `Muddat: ${dueDate}`, cls: '' };
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            tasks.unshift({
+                id: Date.now(),
+                text,
+                dueDate: dueInput.value || '',
+                completed: false
+            });
+
+            saveTasks();
+            render();
+            taskInput.value = '';
+            dueInput.value = '';
+            taskInput.focus();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task =>
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+            saveTasks();
+            render();
+        }
+
+        function deleteTask(id) {
+            if (editingId === id) editingId = null;
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            render();
+        }
+
+        function startEdit(id) {
+            editingId = id;
+            render();
+        }
+
+        function saveEdit(id, newText, newDueDate) {
+            const trimmed = newText.trim();
+            if (!trimmed) return;
+
+            tasks = tasks.map(task =>
+                task.id === id ? { ...task, text: trimmed, dueDate: newDueDate || '' } : task
+            );
+            editingId = null;
+            saveTasks();
+            render();
+        }
+
+        function clearCompleted() {
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            render();
+        }
+
+        function getFilteredTasks() {
+            if (currentFilter === 'active') return tasks.filter(t => !t.completed);
+            if (currentFilter === 'completed') return tasks.filter(t => t.completed);
+            return tasks;
+        }
+
+        function render() {
+            const filtered = getFilteredTasks();
+            const remainingCount = tasks.filter(t => !t.completed).length;
+            taskCounter.textContent = `${remainingCount} ta qoldi`;
+
+            todoList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'empty-state';
+                empty.textContent = 'Bu bo‘limda hozircha vazifa yo‘q.';
+                todoList.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${task.completed ? 'completed' : ''}`;
+
+                if (editingId === task.id) {
+                    const form = document.createElement('div');
+                    form.className = 'edit-form';
+
+                    const textEdit = document.createElement('input');
+                    textEdit.type = 'text';
+                    textEdit.value = task.text;
+
+                    const dateEdit = document.createElement('input');
+                    dateEdit.type = 'date';
+                    dateEdit.value = task.dueDate || '';
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.type = 'button';
+                    saveBtn.className = 'icon-btn save-btn';
+                    saveBtn.textContent = 'Saqlash';
+                    saveBtn.addEventListener('click', () =>
+                        saveEdit(task.id, textEdit.value, dateEdit.value)
+                    );
+
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.type = 'button';
+                    cancelBtn.className = 'icon-btn';
+                    cancelBtn.textContent = 'Bekor';
+                    cancelBtn.addEventListener('click', () => {
+                        editingId = null;
+                        render();
+                    });
+
+                    textEdit.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') saveEdit(task.id, textEdit.value, dateEdit.value);
+                        if (e.key === 'Escape') {
+                            editingId = null;
+                            render();
+                        }
+                    });
+
+                    form.append(textEdit, dateEdit, saveBtn, cancelBtn);
+                    li.appendChild(form);
+                    todoList.appendChild(li);
+                    textEdit.focus();
+                    return;
+                }
+
+                const main = document.createElement('div');
+                main.className = 'todo-main';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                const content = document.createElement('div');
+                content.className = 'todo-content';
+
+                const span = document.createElement('span');
+                span.className = 'todo-text';
+                span.textContent = task.text;
+                span.addEventListener('click', () => toggleTask(task.id));
+                content.appendChild(span);
+
+                const status = getDueStatus(task.dueDate, task.completed);
+                if (status) {
+                    const badge = document.createElement('span');
+                    badge.className = `due-badge ${status.cls}`.trim();
+                    badge.textContent = status.label;
+                    content.appendChild(badge);
+                }
+
+                main.append(checkbox, content);
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'icon-btn';
+                editBtn.title = 'Tahrirlash';
+                editBtn.textContent = '✎';
+                editBtn.addEventListener('click', () => startEdit(task.id));
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'icon-btn delete-btn';
+                delBtn.title = 'O‘chirish';
+                delBtn.textContent = '✕';
+                delBtn.addEventListener('click', () => deleteTask(task.id));
+
+                actions.append(editBtn, delBtn);
+                li.append(main, actions);
+                todoList.appendChild(li);
+            });
+        }
+
+        addBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        clearCompletedBtn.addEventListener('click', clearCompleted);
+
+        render();
+    </script>
+</body>
+</html>
