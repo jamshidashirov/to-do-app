@@ -361,19 +361,6 @@
             });
         }
 
-        addBtn.addEventListener('click', addTask);
-        taskInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') addTask();
-        });
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentFilter = btn.dataset.filter;
-                render();
-            });
-        });
 
         clearCompletedBtn.addEventListener('click', clearCompleted);
 
